@@ -4,6 +4,18 @@ Custom Home Assistant integration for SDR Engineering HeatMeister using its loca
 
 ## Version
 
+**v0.4.0 – Firmware 2.9.x Compatibility Update**
+
+This release adds support for HeatMeister firmware v2.9.x while maintaining backwards compatibility with older firmware versions.
+
+What's Changed
+- Added compatibility handling for old and new HTTP API responses.
+- Fixed temperature delta sensor (TEMP_DELTA_IO).
+- Improved fan status, control mode and switch state handling.
+- Added support for new temperature trim and demand trim sensors.
+- Improved API response validation and error handling.
+- Preserved existing Home Assistant entities and functionality.
+  
 **0.2.10**
 
 ## Features
