@@ -7,17 +7,10 @@ from .coordinator import HeatMeisterCoordinator
 class HeatMeisterEntity(CoordinatorEntity[HeatMeisterCoordinator]):
     _attr_has_entity_name = True
     @property
-    def _device_identifier(self) -> str:
+    def _device_identifier(self):
         data = self.coordinator.data
         return str(data.get("WIFI_HOSTNAME") or data.get("NODE_NAME") or self.coordinator.api.host)
     @property
     def device_info(self) -> DeviceInfo:
         data = self.coordinator.data
-        return DeviceInfo(
-            identifiers={(DOMAIN, self._device_identifier)},
-            name=str(data.get("NODE_NAME", "HeatMeister")),
-            manufacturer="SDR Engineering",
-            model="HeatMeister",
-            sw_version=str(data.get("FW_VERSION", "")),
-            configuration_url=f"http://{self.coordinator.api.host}/",
-        )
+        return DeviceInfo(identifiers={(DOMAIN, self._device_identifier)}, name=str(data.get("NODE_NAME") or "HeatMeister"), manufacturer="SDR Engineering", model="HeatMeister", sw_version=str(data.get("FW_VERSION", "")), configuration_url=f"http://{self.coordinator.api.host}/")

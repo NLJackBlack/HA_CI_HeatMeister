@@ -1,0 +1,10 @@
+{
+  "config": {
+    "step": {
+      "user": {"title": "Connect HeatMeister", "data": {"host": "IP address or host name"}},
+      "auth": {"title": "HeatMeister access code", "data": {"username": "Username", "password": "Access code"}}
+    },
+    "error": {"cannot_connect": "Cannot connect to HeatMeister", "invalid_auth": "Invalid credentials"},
+    "abort": {"already_configured": "Device is already configured", "cannot_connect": "Cannot connect to HeatMeister"}
+  }
+}

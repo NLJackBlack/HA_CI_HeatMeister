@@ -1,14 +1,12 @@
 {
   "domain": "heatmeister",
   "name": "HeatMeister",
-  "version": "0.3.0",
-  "documentation": "https://github.com/NLJackBlack/HA_CI_heatmeister",
+  "version": "0.4.0",
+  "documentation": "https://github.com/NLJackBlack/HA_CI_HeatMeister",
   "config_flow": true,
   "integration_type": "device",
   "iot_class": "local_polling",
   "requirements": [],
-  "issue_tracker": "https://github.com/NLJackBlack/HA_CI_heatmeister/issues",
-  "codeowners": [
-    "@NLJackBlack"
-  ]
+  "issue_tracker": "https://github.com/NLJackBlack/HA_CI_HeatMeister/issues",
+  "codeowners": ["@NLJackBlack"]
 }
