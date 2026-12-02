@@ -1,6 +1,10 @@
 # Changelog
 
-**v0.4.0 – Firmware 2.9.x Compatibility Update**
+
+## v0.4.1
+- Updated the firmware version check URL to the new HeatMeister endpoint.
+
+## v0.4.0 – Firmware 2.9.x Compatibility Update
 
 This release adds support for HeatMeister firmware v2.9.x while maintaining backwards compatibility with older firmware versions.
 
