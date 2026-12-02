@@ -25,7 +25,7 @@ class HeatMeisterFirmwareCoordinator(DataUpdateCoordinator[str | None]):
         self._session = session
         self.last_error: str | None = None
     async def _async_update_data(self):
-        headers = {"User-Agent": "Mozilla/5.0 (Home Assistant HeatMeister/0.4.0)", "Accept": "text/plain,*/*"}
+        headers = {"User-Agent": "Mozilla/5.0 (Home Assistant HeatMeister/0.4.1)", "Accept": "text/plain,*/*"}
         try:
             async with self._session.get(FIRMWARE_VERSION_URL, headers=headers, timeout=aiohttp.ClientTimeout(total=10)) as response:
                 response.raise_for_status()
