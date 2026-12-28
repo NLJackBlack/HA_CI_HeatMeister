@@ -9,7 +9,7 @@
           "host": "IP address / hostname"
         },
         "data_description": {
-          "host": "For example: 192.168.68.116"
+          "host": "For example: 192.0.2.10"
         }
       },
       "auth": {
@@ -30,14 +30,8 @@
       "invalid_auth": "Invalid username or password."
     },
     "abort": {
-      "already_configured": "This HeatMeister is already configured."
-    }
-  },
-  "entity": {
-    "fan": {
-      "heatmeister": {
-        "name": "Fan"
-      }
+      "already_configured": "This HeatMeister is already configured.",
+      "cannot_connect": "Unable to connect to the HeatMeister."
     }
   }
 }

@@ -8,8 +8,7 @@ class HeatMeisterEntity(CoordinatorEntity[HeatMeisterCoordinator]):
     _attr_has_entity_name = True
     @property
     def _device_identifier(self):
-        data = self.coordinator.data
-        return str(data.get("WIFI_HOSTNAME") or data.get("NODE_NAME") or self.coordinator.api.host)
+        return self.coordinator.device_identifier
     @property
     def device_info(self) -> DeviceInfo:
         data = self.coordinator.data

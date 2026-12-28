@@ -6,6 +6,9 @@ The HTTP interface and existing Home Assistant unique IDs stay unchanged.
 from __future__ import annotations
 
 from typing import Any
+import logging
+
+_LOGGER = logging.getLogger(__name__)
 
 # Old firmware names are fallbacks; new values always take precedence.
 LEGACY_ALIASES = {
@@ -57,7 +60,43 @@ def control_state_label(value: Any) -> str | None:
         return str(value)
 
 
-def numeric_bool(value: Any) -> bool:
+def numeric_bool(value: Any) -> bool | None:
+    """Return unknown for missing or unrecognized values."""
     if isinstance(value, str):
-        return value.strip().lower() in ("1", "on", "true", "yes", "enabled")
-    return value == 1 or value is True
+        value = value.strip().lower()
+        if value in ("1", "on", "true", "yes", "enabled"):
+            return True
+        if value in ("0", "off", "false", "no", "disabled"):
+            return False
+        return None
+    if isinstance(value, (int, float)) and value in (0, 1):
+        return bool(value)
+    return None
+
+
+# Historical unique-ID suffixes: never rename them during cleanup.
+ENTITY_SUFFIXES = (
+    "temp_ambient", "temp_inlet", "temp_outlet", "temp_delta", "temp_inlet_rate",
+    "fan_speed", "fw_version", "wifi_test_rssi", "temp_chip", "runtime",
+    "wifi_reconnects", "fan_control_state", "operating_mode", "heap_free",
+    "ambientcontrol_temp_trim", "demand_trim", "fan_speed_control",
+    "target_temperature", "boost", "ambient_control", "fan_mode",
+    "new_firmware_available",
+)
+
+
+def resolve_identifier(data, host, existing_ids=()):
+    """Reuse a consistent registry prefix, even when firmware adds a hostname."""
+    prefixes = set()
+    for unique_id in existing_ids:
+        for suffix in sorted(ENTITY_SUFFIXES, key=len, reverse=True):
+            ending = "_" + suffix
+            if unique_id.endswith(ending):
+                prefixes.add(unique_id[:-len(ending)])
+                break
+    if len(prefixes) == 1:
+        return prefixes.pop()
+    if len(prefixes) > 1:
+        _LOGGER.warning("Multiple historic HeatMeister identifier prefixes; using current device identity without migrating existing entities")
+    # Ambiguous historic registry: do not guess a migration.
+    return str(data.get("WIFI_HOSTNAME") or data.get("NODE_NAME") or host)

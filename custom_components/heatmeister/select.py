@@ -21,9 +21,13 @@ class HeatMeisterFanMode(HeatMeisterEntity, SelectEntity):
         self._attr_unique_id = f"{self._device_identifier}_fan_mode"
     @property
     def current_option(self):
-        if numeric_bool(self.coordinator.data.get("FAN_BOOSTMODE", 0)): return MODE_BOOST
-        if not numeric_bool(self.coordinator.data.get("FAN_CONTROLMODE", 0)): return MODE_AUTO
-        return MODE_MANUAL
+        boost = numeric_bool(self.coordinator.data.get("FAN_BOOSTMODE"))
+        manual = numeric_bool(self.coordinator.data.get("FAN_CONTROLMODE"))
+        if boost is True:
+            return MODE_BOOST
+        if boost is None or manual is None:
+            return None
+        return MODE_MANUAL if manual else MODE_AUTO
     async def async_select_option(self, option: str):
         if option == MODE_AUTO: await self.coordinator.async_send(FAN_BOOSTMODE=0, FAN_CONTROLMODE=0)
         elif option == MODE_MANUAL: await self.coordinator.async_send(FAN_BOOSTMODE=0, FAN_CONTROLMODE=1)

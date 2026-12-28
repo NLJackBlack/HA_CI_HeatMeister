@@ -9,7 +9,7 @@
           "host": "IP-adres / hostnaam"
         },
         "data_description": {
-          "host": "Bijvoorbeeld: 192.168.68.116"
+          "host": "Bijvoorbeeld: 192.0.2.10"
         }
       },
       "auth": {
@@ -30,7 +30,8 @@
       "invalid_auth": "Ongeldige gebruikersnaam of toegangscode."
     },
     "abort": {
-      "already_configured": "Deze HeatMeister is al geconfigureerd."
+      "already_configured": "Deze HeatMeister is al geconfigureerd.",
+      "cannot_connect": "Kan geen verbinding maken met de HeatMeister."
     }
   }
 }
