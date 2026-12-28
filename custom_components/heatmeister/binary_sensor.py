@@ -4,6 +4,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .entity import HeatMeisterEntity
+from .const import FIRMWARE_CHECK_INTERVAL_HOURS
 from .firmware import normalize_version, version_tuple
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback):
@@ -22,6 +23,8 @@ class HeatMeisterNewFirmwareAvailable(HeatMeisterEntity, BinarySensorEntity):
         self.async_on_remove(self.firmware_coordinator.async_add_listener(self.async_write_ha_state))
     @property
     def is_on(self):
+        if not self.firmware_coordinator.last_update_success:
+            return None
         installed = version_tuple(self.coordinator.data.get("FW_VERSION"))
         latest = version_tuple(self.firmware_coordinator.data)
         if installed is None or latest is None: return None
@@ -29,7 +32,9 @@ class HeatMeisterNewFirmwareAvailable(HeatMeisterEntity, BinarySensorEntity):
     @property
     def extra_state_attributes(self):
         status = "ok" if self.firmware_coordinator.last_update_success and self.firmware_coordinator.data is not None else "error"
-        attributes = {"installed_version": normalize_version(self.coordinator.data.get("FW_VERSION")), "latest_version": normalize_version(self.firmware_coordinator.data), "check_interval_hours": 12, "firmware_check_status": status}
+        attributes = {"installed_version": normalize_version(self.coordinator.data.get("FW_VERSION")), "latest_version": normalize_version(self.firmware_coordinator.data), "check_interval_hours": FIRMWARE_CHECK_INTERVAL_HOURS, "firmware_check_status": status}
+        if self.firmware_coordinator.last_successful_check is not None:
+            attributes["last_successful_check"] = self.firmware_coordinator.last_successful_check.isoformat()
         if status == "error" and self.firmware_coordinator.last_error:
             attributes["firmware_check_error"] = self.firmware_coordinator.last_error
         return attributes

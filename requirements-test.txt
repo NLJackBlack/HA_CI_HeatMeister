@@ -1,0 +1,5 @@
+# Baseline matching the previously reported Home Assistant installation.
+homeassistant==2025.11.3
+
+# Compatibility with Home Assistant 2025.11.3
+pycares==4.11.0

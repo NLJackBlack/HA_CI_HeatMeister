@@ -1,10 +1,37 @@
 {
+  "title": "HeatMeister",
   "config": {
     "step": {
-      "user": {"title": "Connect HeatMeister", "data": {"host": "IP address or host name"}},
-      "auth": {"title": "HeatMeister access code", "data": {"username": "Username", "password": "Access code"}}
+      "user": {
+        "title": "Add HeatMeister",
+        "description": "Enter the local IP address or hostname of your HeatMeister.",
+        "data": {
+          "host": "IP address / hostname"
+        },
+        "data_description": {
+          "host": "For example: 192.0.2.10"
+        }
+      },
+      "auth": {
+        "title": "HeatMeister authentication",
+        "description": "This HeatMeister is protected with HTTP Digest authentication. Enter the configured credentials.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        },
+        "data_description": {
+          "username": "Default is admin.",
+          "password": "The access code/password configured on the HeatMeister."
+        }
+      }
     },
-    "error": {"cannot_connect": "Cannot connect to HeatMeister", "invalid_auth": "Invalid credentials"},
-    "abort": {"already_configured": "Device is already configured", "cannot_connect": "Cannot connect to HeatMeister"}
+    "error": {
+      "cannot_connect": "Unable to connect to the HeatMeister. Check the IP address and network connection.",
+      "invalid_auth": "Invalid username or password."
+    },
+    "abort": {
+      "already_configured": "This HeatMeister is already configured.",
+      "cannot_connect": "Unable to connect to the HeatMeister."
+    }
   }
 }

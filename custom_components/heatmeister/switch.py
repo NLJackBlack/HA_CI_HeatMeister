@@ -16,7 +16,7 @@ class HeatMeisterBoostSwitch(HeatMeisterEntity, SwitchEntity):
         super().__init__(c)
         self._attr_unique_id = f"{self._device_identifier}_boost"
     @property
-    def is_on(self): return numeric_bool(self.coordinator.data.get("FAN_BOOSTMODE", 0))
+    def is_on(self): return numeric_bool(self.coordinator.data.get("FAN_BOOSTMODE"))
     async def async_turn_on(self, **kwargs): await self.coordinator.async_send(FAN_BOOSTMODE=1)
     async def async_turn_off(self, **kwargs): await self.coordinator.async_send(FAN_BOOSTMODE=0)
 
@@ -26,6 +26,6 @@ class HeatMeisterAmbientControlSwitch(HeatMeisterEntity, SwitchEntity):
         super().__init__(c)
         self._attr_unique_id = f"{self._device_identifier}_ambient_control"
     @property
-    def is_on(self): return numeric_bool(self.coordinator.data.get("AMBIENTCONTROL_ENABLE", 0))
+    def is_on(self): return numeric_bool(self.coordinator.data.get("AMBIENTCONTROL_ENABLE"))
     async def async_turn_on(self, **kwargs): await self.coordinator.async_send(AMBIENTCONTROL_ENABLE=1)
     async def async_turn_off(self, **kwargs): await self.coordinator.async_send(AMBIENTCONTROL_ENABLE=0)

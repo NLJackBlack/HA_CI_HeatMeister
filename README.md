@@ -1,90 +1,55 @@
-# HeatMeister Home Assistant Integration
+# HeatMeister Home Assistant integration
 
-Custom Home Assistant integration for SDR Engineering HeatMeister using its local HTTP API.
+Custom integration for SDR Engineering HeatMeister using its local HTTP API.
 
-## Version
+## Installation
 
-**v0.4.1**
+In HACS, add `https://github.com/NLJackBlack/HA_CI_HeatMeister` as a custom repository of type **Integration**. Install HeatMeister and restart Home Assistant. Alternatively, copy `custom_components/heatmeister` into your Home Assistant `config/custom_components/` directory and restart.
 
-- Updated the firmware version check URL to the new HeatMeister endpoint.
+Go to **Settings → Devices & services → Add integration → HeatMeister**. Enter the local IP address or hostname. Devices protected by HTTP Digest authentication prompt for a username (default `admin`) and access code.
 
-**v0.4.0 – Firmware 2.9.x Compatibility Update**
+## Features and compatibility
 
-This release adds support for HeatMeister firmware v2.9.x while maintaining backwards compatibility with older firmware versions.
+- Local `/getStatus` polling every 30 seconds; existing `/setStatus` controls.
+- Status fixtures from firmware v2.8.8 and v2.10.2 are covered by offline regression tests. Live operation and write commands on v2.10.2 require device acceptance testing.
+- Legacy temperature aliases are supported. Existing entity unique-ID suffixes and control commands are unchanged.
+- Optional readings depend on the device response at setup; existing registered optional sensors are retained when their readings disappear. Restart/reload after a firmware update to discover newly available readings.
 
-What's Changed
-- Added compatibility handling for old and new HTTP API responses.
-- Fixed temperature delta sensor (TEMP_DELTA_IO).
-- Improved fan status, control mode and switch state handling.
-- Added support for new temperature trim and demand trim sensors.
-- Improved API response validation and error handling.
-- Preserved existing Home Assistant entities and functionality.
+## Entities
 
-**0.3.0**
+| Platform | Entity name | Notes |
+| --- | --- | --- |
+| sensor | Ambient temperature | Room temperature |
+| sensor | Inlet temperature | Water inlet |
+| sensor | Outlet temperature | Water outlet |
+| sensor | Delta temperature | Inlet/outlet difference |
+| sensor | Inlet temperature rate | °C/min |
+| sensor | Fan speed | Reported speed (%) |
+| sensor | Firmware version | Diagnostic |
+| sensor | Wi-Fi signal | Diagnostic; RSSI preferred, legacy test RSSI fallback |
+| sensor | Chip temperature | Diagnostic; optional |
+| sensor | Runtime | Diagnostic; seconds |
+| sensor | Wi-Fi reconnects | Diagnostic |
+| sensor | Fan control state | Diagnostic; legacy numeric or newer text |
+| sensor | Operating mode | Diagnostic; raw code |
+| sensor | Free heap | Diagnostic; bytes |
+| sensor | Room temperature trim | Optional, read-only |
+| sensor | Demand trim | Optional, read-only |
+| number | Fan speed | 0–100%; sets manual mode |
+| number | Target temperature | 10–30 °C, step 0.5 °C |
+| switch | Boost | Enable/disable boost |
+| switch | Room temperature control | Enable/disable room control |
+| select | Fan mode | Auto / Manual / Boost |
+| binary_sensor | New firmware available | Remote version check |
 
-## Features
+Actual entity IDs depend on the device name and Home Assistant entity registry. Use the entity picker in your dashboard to add these entities. A standard Entities card with fan speed (number), fan mode, boost, target temperature and room temperature works without custom cards.
 
-- Local `/getStatus` polling every 30 seconds
-- Fan speed slider (0-100%)
-- Fan mode selector: Auto / Manual / Boost
-- Boost and room temperature control switches
-- Target temperature control
-- Temperature and diagnostic sensors
-- Firmware version sensor without the leading `v`
-- **New firmware available** binary sensor
-- Checks SDR Engineering every **12 hours** for the latest firmware
-- HACS-compatible repository structure
+## Firmware check
 
-## Firmware update check
+The integration checks `https://sdr-engineering.nl/dl_firmware/heatmeister/latest/fwversion` every 12 hours while monitored. The binary sensor is on if the remote numeric version is newer. A remote failure gives an unknown state; the last known version and time of the last successful check are retained as attributes when available. Local device connectivity is independent of the remote endpoint. Firmware installation is not supported by this integration.
 
-Every 12 hours the integration reads:
+## Troubleshooting
 
-`https://www.sdr-engineering.nl/dl_firmware/heatbooster/latest/fwversion`
+Check local network connectivity and credentials. If a reading is missing, verify that it is supplied by the device firmware. Use the integration's Download diagnostics action when reporting issues; identifiers and unrecognized field values are excluded. Review exports before posting publicly.
 
-The returned version is compared with `FW_VERSION` from the local HeatMeister `/getStatus` response. A leading `v` is ignored for comparison.
-
-The entity **New firmware available** is `on` only when the remote version is newer than the installed version. It also exposes `installed_version`, `latest_version`, and `check_interval_hours` attributes.
-
-If the external endpoint cannot be reached, local HeatMeister functionality continues normally; only this binary sensor is temporarily unavailable.
-
-## HACS installation
-
-Add `https://github.com/NLJackBlack/HA_CI_HeatMeister` as a custom HACS repository of type **Integration**, install HeatMeister, restart Home Assistant, then add the integration from **Settings -> Devices & services**.
-
-Version comparison uses only the numeric dotted value. For example, `v2.8.8`, `V2.8.8` and `2.8.8` are all treated as `2.8.8`.
-
-## Firmware check behavior in 0.2.7
-
-The firmware request sends explicit HTTP headers, including a browser-compatible
-`User-Agent`, because the SDR Engineering endpoint may return HTTP 403 for
-requests without an accepted user agent.
-
-Firmware comparison uses only the numeric dotted version:
-
-- `v2.8.8` -> `2.8.8`
-- `V2.8.8` -> `2.8.8`
-- `2.8.8` -> `2.8.8`
-
-The `New firmware available` binary sensor exposes:
-
-- `installed_version`
-- `latest_version`
-- `check_interval_hours`
-- `firmware_check_status`
-- `firmware_check_error` when the remote check fails
-
-A failed external firmware check no longer forces the entity to become
-`unavailable`. Its firmware state becomes unknown until a successful check,
-while local HeatMeister functionality continues to work.
-
-## Startup resilience in 0.2.8
-
-Version 0.2.8 fixes the firmware coordinator startup error caused by a missing logger definition. The external firmware check is also isolated from local device setup, so a failure of the SDR Engineering endpoint cannot prevent the HeatMeister integration from starting.
-
-## Password-protected devices (v0.2.10)
-
-## 0.3.0
-
-- Upped the version number, since HACS thinks 0.2.10 is older than 0.2.8
-
-HeatMeister devices protected with an access code are supported through **HTTP Digest Authentication**, matching the HeatMeister protocol. During setup, Home Assistant first validates `/getStatus` without credentials. If the device responds with `401 Unauthorized` and a Digest challenge, the wizard opens a second screen. The username defaults to `admin`; the password/access code is validated before the config entry is created. The stored credentials are then used for both `/getStatus` and `/setStatus`. Devices without authentication continue to work unchanged.
+For developers: `python -m pip install -r requirements-test.txt` and `python -m unittest discover -s tests -v`. The suite uses real Home Assistant entity classes with mocked coordinators and HTTP responses when Home Assistant is installed. It can also run with lightweight offline stubs using `HEATMEISTER_OFFLINE=1` (requires aiohttp). See [CHANGELOG.md](CHANGELOG.md) for release history and [LICENSE](LICENSE) for licensing.

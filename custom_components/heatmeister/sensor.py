@@ -1,6 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Callable
+import math
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory, UnitOfTemperature, SIGNAL_STRENGTH_DECIBELS_MILLIWATT, UnitOfTime
@@ -51,7 +52,12 @@ NEW_FIRMWARE_SENSORS = (
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback):
     c = entry.runtime_data.coordinator
-    descriptions = list(SENSORS) + [desc for desc in NEW_FIRMWARE_SENSORS if desc.key in c.data]
+    descriptions = [
+        desc for desc in SENSORS + NEW_FIRMWARE_SENSORS
+        if (desc.key != "TEMP_CHIP" and desc in SENSORS)
+        or c.data.get(desc.key) is not None
+        or f"{c.device_identifier}_{desc.key.lower()}" in c.existing_entity_ids
+    ]
     async_add_entities(HeatMeisterSensor(c, d) for d in descriptions)
 
 class HeatMeisterSensor(HeatMeisterEntity, SensorEntity):
@@ -67,6 +73,18 @@ class HeatMeisterSensor(HeatMeisterEntity, SensorEntity):
     @property
     def native_value(self):
         value = self.coordinator.data.get(self.d.key)
+        if self.d.key == "WIFI_TEST_RSSI":
+            try:
+                rssi = float(self.coordinator.data.get("RSSI"))
+                if math.isfinite(rssi) and rssi.is_integer() and rssi < 0:
+                    value = int(rssi)
+            except (TypeError, ValueError, OverflowError):
+                pass
         if value is None or value == "": return None
-        try: return self.d.transform(value) if self.d.transform else value
-        except (TypeError, ValueError): return None
+        try:
+            result = self.d.transform(value) if self.d.transform else value
+            if isinstance(result, float) and not math.isfinite(result):
+                return None
+            return result
+        except (TypeError, ValueError, OverflowError):
+            return None

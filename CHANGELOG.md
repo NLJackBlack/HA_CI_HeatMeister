@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.4.2 – Cleanup and firmware compatibility
+
+- Centralized documentation and removed the inactive fan platform.
+- Added regression fixtures for firmware v2.8.8 and v2.10.2.
+- Prefer valid RSSI readings with legacy fallback; retain the existing sensor ID.
+- Preserve registered optional sensors, and omit unsupported chip temperature on fresh setup.
+- Preserve consistent registry identifier prefixes and report missing control states as unknown.
+- Correct firmware failure state, track last successful check and use the manifest version in diagnostics and firmware requests.
+- Limit diagnostic field values to known non-identifying readings.
+- Keep existing control commands and legacy control-state representation.
+- Added regression tests and CI validation; live device acceptance testing is still required.
+
 
 ## v0.4.1
 - Updated the firmware version check URL to the new HeatMeister endpoint.
